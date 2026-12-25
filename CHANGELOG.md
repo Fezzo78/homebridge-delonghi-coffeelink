@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.2
+- Anpassungen für die Homebridge-Verifizierung (Konfigurationsschema, Schlüsselwort supports-hap)
+
 ## 0.5.1
 - Spendenlink (PayPal) ergänzt
 

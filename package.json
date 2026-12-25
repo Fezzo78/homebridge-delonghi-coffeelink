@@ -1,6 +1,6 @@
 {
   "name": "homebridge-delonghi-coffeelink",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Inoffizielles Homebridge-Plugin für De'Longhi PrimaDonna Soul (Coffee Link)",
   "main": "index.js",
   "license": "MIT",
@@ -8,7 +8,8 @@
     "homebridge-plugin",
     "delonghi",
     "coffee",
-    "coffeelink"
+    "coffeelink",
+    "supports-hap"
   ],
   "engines": {
     "node": "^22 || ^24 || ^26",

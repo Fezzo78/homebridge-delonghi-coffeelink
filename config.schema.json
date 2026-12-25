@@ -12,13 +12,11 @@
       },
       "email": {
         "type": "string",
-        "title": "Coffee-Link E-Mail",
-        "required": true
+        "title": "Coffee-Link E-Mail"
       },
       "password": {
         "type": "string",
         "title": "Coffee-Link Passwort",
-        "required": true,
         "x-schema-form": {
           "type": "password"
         }
@@ -119,7 +117,11 @@
           "title": "Name"
         }
       }
-    }
+    },
+    "required": [
+      "email",
+      "password"
+    ]
   },
   "headerDisplay": "Zugangsdaten wie in der Coffee-Link-App eintragen."
 }
