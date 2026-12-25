@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.1
+- Spendenlink (PayPal) ergänzt
+
 ## 0.5.0
 - Quellcode auf GitHub, Fehlerbehandlung beim Einrichten ergänzt
 - Unterstützte Node.js-Versionen: 22, 24, 26

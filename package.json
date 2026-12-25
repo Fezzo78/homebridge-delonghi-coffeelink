@@ -1,6 +1,6 @@
 {
   "name": "homebridge-delonghi-coffeelink",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Inoffizielles Homebridge-Plugin für De'Longhi PrimaDonna Soul (Coffee Link)",
   "main": "index.js",
   "license": "MIT",
@@ -28,5 +28,9 @@
   "bugs": {
     "url": "https://github.com/Fezzo78/homebridge-delonghi-coffeelink/issues"
   },
-  "homepage": "https://github.com/Fezzo78/homebridge-delonghi-coffeelink#readme"
+  "homepage": "https://github.com/Fezzo78/homebridge-delonghi-coffeelink#readme",
+  "funding": {
+    "type": "paypal",
+    "url": "https://paypal.me/FrancescoFerme"
+  }
 }

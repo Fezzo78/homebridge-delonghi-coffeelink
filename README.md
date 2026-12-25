@@ -74,6 +74,10 @@ Der Status wird etwa alle 35 Sekunden abgefragt.
 | `Kein aktueller Status von der Maschine` | WLAN der Maschine prüfen |
 | Befehle ohne Wirkung | Coffee-Link-App schließen, Modell im Log prüfen |
 
+## Unterstützen
+
+Wenn dir das Plugin gefällt, freue ich mich über einen Kaffee: [PayPal](https://paypal.me/FrancescoFerme). Die Unterstützung ist freiwillig.
+
 ## Herkunft und Haftung
 
 Protokoll nach [actabi/delonghi_coffeelink](https://github.com/actabi/delonghi_coffeelink) (MIT).
