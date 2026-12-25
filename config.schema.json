@@ -1,0 +1,125 @@
+{
+  "pluginAlias": "DelonghiCoffeeLink",
+  "pluginType": "platform",
+  "singular": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Name",
+        "default": "Coffee Link"
+      },
+      "email": {
+        "type": "string",
+        "title": "Coffee-Link E-Mail",
+        "required": true
+      },
+      "password": {
+        "type": "string",
+        "title": "Coffee-Link Passwort",
+        "required": true,
+        "x-schema-form": {
+          "type": "password"
+        }
+      },
+      "region": {
+        "type": "string",
+        "title": "Region",
+        "default": "eu",
+        "oneOf": [
+          {
+            "title": "Europa",
+            "enum": [
+              "eu"
+            ]
+          },
+          {
+            "title": "Amerika",
+            "enum": [
+              "us"
+            ]
+          }
+        ]
+      },
+      "drinks": {
+        "type": "array",
+        "title": "Getränke",
+        "uniqueItems": true,
+        "default": [
+          "espresso",
+          "coffee",
+          "cappuccino"
+        ],
+        "items": {
+          "type": "string",
+          "oneOf": [
+            {
+              "title": "Espresso",
+              "enum": [
+                "espresso"
+              ]
+            },
+            {
+              "title": "Kaffee",
+              "enum": [
+                "coffee"
+              ]
+            },
+            {
+              "title": "Langer Kaffee",
+              "enum": [
+                "long"
+              ]
+            },
+            {
+              "title": "Doppelter Espresso",
+              "enum": [
+                "doubleEspresso"
+              ]
+            },
+            {
+              "title": "Doppio",
+              "enum": [
+                "doppio"
+              ]
+            },
+            {
+              "title": "Americano",
+              "enum": [
+                "americano"
+              ]
+            },
+            {
+              "title": "Cappuccino",
+              "enum": [
+                "cappuccino"
+              ]
+            },
+            {
+              "title": "Latte Macchiato",
+              "enum": [
+                "latteMacchiato"
+              ]
+            }
+          ]
+        }
+      },
+      "profiles": {
+        "type": "array",
+        "title": "Profile (Namen in der Reihenfolge wie an der Maschine)",
+        "maxItems": 5,
+        "default": [
+          "Profil 1",
+          "Profil 2",
+          "Profil 3"
+        ],
+        "items": {
+          "type": "string",
+          "title": "Name"
+        }
+      }
+    }
+  },
+  "headerDisplay": "Zugangsdaten wie in der Coffee-Link-App eintragen."
+}

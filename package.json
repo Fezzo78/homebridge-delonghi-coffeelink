@@ -1,0 +1,32 @@
+{
+  "name": "homebridge-delonghi-coffeelink",
+  "version": "0.5.0",
+  "description": "Inoffizielles Homebridge-Plugin für De'Longhi PrimaDonna Soul (Coffee Link)",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": [
+    "homebridge-plugin",
+    "delonghi",
+    "coffee",
+    "coffeelink"
+  ],
+  "engines": {
+    "node": "^22 || ^24 || ^26",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "files": [
+    "index.js",
+    "cloud.js",
+    "status.js",
+    "config.schema.json"
+  ],
+  "author": "Fezzo78",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fezzo78/homebridge-delonghi-coffeelink.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Fezzo78/homebridge-delonghi-coffeelink/issues"
+  },
+  "homepage": "https://github.com/Fezzo78/homebridge-delonghi-coffeelink#readme"
+}

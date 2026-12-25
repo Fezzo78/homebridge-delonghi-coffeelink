@@ -1,0 +1,14 @@
+# Änderungen
+
+## 0.5.0
+- Quellcode auf GitHub, Fehlerbehandlung beim Einrichten ergänzt
+- Unterstützte Node.js-Versionen: 22, 24, 26
+
+## 0.4.2
+- Keine Warnungen mehr bei ausgeschalteter Maschine
+
+## 0.4.1
+- Ausführliche Dokumentation
+
+## 0.4.0
+- Bewegungssensoren, Profilauswahl, Statusanzeige
