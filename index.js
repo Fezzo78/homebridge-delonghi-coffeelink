@@ -77,10 +77,14 @@ class CoffeePlatform {
     };
 
     let lastPower = 0;
+    let isOn = false;
+    let showProfile = () => {};
     const power = addSwitch('power', 'Maschine');
     power.onSet(async (on) => {
       await send(on ? commands.wake() : commands.standby());
       lastPower = Date.now();
+      isOn = on;
+      showProfile();
     });
 
     // Sensor meldet "Bewegung", wenn der Zustand zutrifft
@@ -118,7 +122,11 @@ class CoffeePlatform {
           report('Kein aktueller Status von der Maschine.');
         } else {
           report(`Status: ${state.name} ${state.raw || ''}`);
-          if (Date.now() - lastPower > 45000) power.updateValue(state.on);
+          if (Date.now() - lastPower > 45000) {
+            isOn = state.on;
+            power.updateValue(isOn);
+            showProfile();
+          }
           for (const [key, service] of Object.entries(sensors)) {
             if (state[key] !== undefined) service.updateCharacteristic(Characteristic.MotionDetected, state[key]);
           }
@@ -135,7 +143,7 @@ class CoffeePlatform {
     const names = (this.config.profiles || ['Profil 1', 'Profil 2', 'Profil 3']).slice(0, 5);
     if (acc.context.profile > names.length) acc.context.profile = 1;
     const profiles = names.map((name, i) => addSwitch(`profile${i + 1}`, name || `Profil ${i + 1}`));
-    const showProfile = () => profiles.forEach((c, i) => c.updateValue(acc.context.profile === i + 1));
+    showProfile = () => profiles.forEach((c, i) => c.updateValue(isOn && acc.context.profile === i + 1));
     profiles.forEach((c, i) => c.onSet(async (on) => {
       if (on) {
         await send(commands.profile(i + 1));

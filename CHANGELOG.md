@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.3
+- Profilschalter sind aus, solange die Maschine aus ist
+
 ## 0.5.2
 - Anpassungen für die Homebridge-Verifizierung (Konfigurationsschema, Schlüsselwort supports-hap)
 
