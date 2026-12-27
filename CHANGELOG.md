@@ -1,4 +1,8 @@
-# Änderungen
+# Änderungen / Changelog
+
+## 0.6.1
+- Änderungsprotokoll ist jetzt im Paket enthalten
+- The changelog is now included in the package
 
 ## 0.6.0
 - Umbenannte Geräte bleiben nach einem Neustart erhalten
