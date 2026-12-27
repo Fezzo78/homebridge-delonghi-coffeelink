@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.4
+- Profile sind jetzt Taster, da die Maschine das aktive Profil nicht meldet
+
 ## 0.5.3
 - Profilschalter sind aus, solange die Maschine aus ist
 

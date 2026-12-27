@@ -52,7 +52,7 @@ Das Passwort steht im Klartext in der `config.json`.
 
 - **Maschine**: ein- und ausschalten.
 - **Getränke**: einschalten startet die Zubereitung, ausschalten sendet Stopp. Der Schalter springt nach 60 Sekunden zurück.
-- **Profile**: wählt das Benutzerprofil. Die Maschine meldet das aktive Profil nicht zurück, angezeigt wird die letzte Wahl in Home.
+- **Profile**: Taster zum Wechseln des Benutzerprofils. Die Maschine meldet das aktive Profil nicht, deshalb wird keines als gewählt angezeigt. Getränke aus Home nutzen das zuletzt in Home angetippte Profil.
 - **Bewegungssensoren**: *Bereit*, *Wasser fehlt*, *Trester leeren*, *Entkalken*. "Bewegung" bedeutet, dass der Zustand zutrifft.
 
 Bei ausgeschalteter Maschine lösen *Wasser fehlt*, *Trester leeren* und *Entkalken* nicht aus.

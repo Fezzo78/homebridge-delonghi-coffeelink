@@ -77,14 +77,10 @@ class CoffeePlatform {
     };
 
     let lastPower = 0;
-    let isOn = false;
-    let showProfile = () => {};
     const power = addSwitch('power', 'Maschine');
     power.onSet(async (on) => {
       await send(on ? commands.wake() : commands.standby());
       lastPower = Date.now();
-      isOn = on;
-      showProfile();
     });
 
     // Sensor meldet "Bewegung", wenn der Zustand zutrifft
@@ -123,9 +119,7 @@ class CoffeePlatform {
         } else {
           report(`Status: ${state.name} ${state.raw || ''}`);
           if (Date.now() - lastPower > 45000) {
-            isOn = state.on;
-            power.updateValue(isOn);
-            showProfile();
+            power.updateValue(state.on);
           }
           for (const [key, service] of Object.entries(sensors)) {
             if (state[key] !== undefined) service.updateCharacteristic(Characteristic.MotionDetected, state[key]);
@@ -139,20 +133,23 @@ class CoffeePlatform {
     };
     poll();
 
-    // Profile: genau ein Schalter ist an (zuletzt hier gewähltes Profil)
+    // Profile sind Taster: die Soul meldet das am Gerät gewählte Profil nicht
     const names = (this.config.profiles || ['Profil 1', 'Profil 2', 'Profil 3']).slice(0, 5);
     if (acc.context.profile > names.length) acc.context.profile = 1;
-    const profiles = names.map((name, i) => addSwitch(`profile${i + 1}`, name || `Profil ${i + 1}`));
-    showProfile = () => profiles.forEach((c, i) => c.updateValue(isOn && acc.context.profile === i + 1));
-    profiles.forEach((c, i) => c.onSet(async (on) => {
-      if (on) {
-        await send(commands.profile(i + 1));
-        acc.context.profile = i + 1;
-        this.api.updatePlatformAccessories([acc]);
-      }
-      setTimeout(showProfile, 500);
-    }));
-    showProfile();
+    names.forEach((name, i) => {
+      const c = addSwitch(`profile${i + 1}`, name || `Profil ${i + 1}`);
+      c.updateValue(false);
+      c.onSet(async (on) => {
+        if (!on) return;
+        try {
+          await send(commands.profile(i + 1));
+          acc.context.profile = i + 1;
+          this.api.updatePlatformAccessories([acc]);
+        } finally {
+          setTimeout(() => c.updateValue(false), 2000);
+        }
+      });
+    });
     for (const s of [...acc.services]) {
       const n = /^profile(\d)$/.exec(s.subtype || '');
       if (n && Number(n[1]) > names.length) acc.removeService(s);
