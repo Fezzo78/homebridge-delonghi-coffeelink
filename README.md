@@ -4,6 +4,9 @@ Inoffizielles Homebridge-Plugin, das eine De'Longhi PrimaDonna Soul (WLAN) über
 
 *English: unofficial Homebridge plugin for the De'Longhi PrimaDonna Soul (Wi-Fi). Power, drinks, user profiles and status sensors in Apple Home.*
 
+
+[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-brightgreen?style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+
 ## Voraussetzungen
 
 - PrimaDonna Soul (Modellkennung `DL-millcore`), in der Coffee-Link-App eingerichtet und im WLAN
@@ -77,6 +80,10 @@ Der Status wird etwa alle 35 Sekunden abgefragt.
 ## Unterstützen
 
 Wenn dir das Plugin gefällt, freue ich mich über einen Kaffee: [PayPal](https://paypal.me/FrancescoFerme). Die Unterstützung ist freiwillig.
+
+## English
+
+Install **homebridge-delonghi-coffeelink** from the Homebridge UI, open the plugin settings, choose **English**, enter your Coffee Link email, password and region, then restart. You get a power switch, drink switches, profile buttons and motion sensors (ready, water missing, empty grounds, descale). Tested only with the Wi-Fi PrimaDonna Soul. If the login is refused, the plugin pauses; fix the password and restart Homebridge.
 
 ## Herkunft und Haftung
 

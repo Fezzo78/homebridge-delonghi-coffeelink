@@ -52,13 +52,26 @@ class Cloud {
     this.password = password;
     this.region = REGIONS[region];
     this.expires = 0;
+    this.blockedUntil = 0;
+    this.blockedReason = '';
+  }
+
+  // Nach abgelehnter Anmeldung nicht weiter probieren, sonst droht eine Kontosperre
+  refuse(reason, code) {
+    this.blockedUntil = code === 403042 ? Infinity : Date.now() + 3600000;
+    this.blockedReason = reason;
+    return new Error(reason);
   }
 
   async login() {
+    if (Date.now() < this.blockedUntil) throw new Error(this.blockedReason);
     const form = (o) => ({ method: 'POST', body: new URLSearchParams(o) });
     const login = await request(`${GIGYA}/accounts.login`, form({
       apiKey: API_KEY, loginID: this.email, password: this.password, format: 'json', targetEnv: 'mobile' }));
-    if (login.errorCode !== 0) throw new Error(`Login fehlgeschlagen: ${login.errorMessage}`);
+    if (login.errorCode !== 0) {
+      const wait = login.errorCode === 403042 ? 'until restart / bis zum Neustart' : '1 h';
+      throw this.refuse(`Login refused / abgelehnt: ${login.errorMessage} (pause: ${wait})`, login.errorCode);
+    }
     const { sessionToken, sessionSecret } = login.sessionInfo;
 
     const url = `${GIGYA}/accounts.getJWT`;

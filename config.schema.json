@@ -12,11 +12,11 @@
       },
       "email": {
         "type": "string",
-        "title": "Coffee-Link E-Mail"
+        "title": "Coffee-Link E-Mail / Email"
       },
       "password": {
         "type": "string",
-        "title": "Coffee-Link Passwort",
+        "title": "Coffee-Link Passwort / Password",
         "x-schema-form": {
           "type": "password"
         }
@@ -27,13 +27,13 @@
         "default": "eu",
         "oneOf": [
           {
-            "title": "Europa",
+            "title": "Europa / Europe",
             "enum": [
               "eu"
             ]
           },
           {
-            "title": "Amerika",
+            "title": "Amerika / Americas",
             "enum": [
               "us"
             ]
@@ -42,7 +42,7 @@
       },
       "drinks": {
         "type": "array",
-        "title": "Getränke",
+        "title": "Getränke / Drinks",
         "uniqueItems": true,
         "default": [
           "espresso",
@@ -59,19 +59,19 @@
               ]
             },
             {
-              "title": "Kaffee",
+              "title": "Kaffee / Coffee",
               "enum": [
                 "coffee"
               ]
             },
             {
-              "title": "Langer Kaffee",
+              "title": "Langer Kaffee / Long Coffee",
               "enum": [
                 "long"
               ]
             },
             {
-              "title": "Doppelter Espresso",
+              "title": "Doppelter Espresso / Double Espresso",
               "enum": [
                 "doubleEspresso"
               ]
@@ -105,17 +105,31 @@
       },
       "profiles": {
         "type": "array",
-        "title": "Profile (Namen in der Reihenfolge wie an der Maschine)",
+        "title": "Profilnamen (Reihenfolge wie an der Maschine) / Profile names (same order as on the machine)",
         "maxItems": 5,
-        "default": [
-          "Profil 1",
-          "Profil 2",
-          "Profil 3"
-        ],
         "items": {
           "type": "string",
           "title": "Name"
         }
+      },
+      "language": {
+        "type": "string",
+        "title": "Sprache / Language",
+        "default": "de",
+        "oneOf": [
+          {
+            "title": "Deutsch",
+            "enum": [
+              "de"
+            ]
+          },
+          {
+            "title": "English",
+            "enum": [
+              "en"
+            ]
+          }
+        ]
       }
     },
     "required": [
@@ -123,5 +137,5 @@
       "password"
     ]
   },
-  "headerDisplay": "Zugangsdaten wie in der Coffee-Link-App eintragen."
+  "headerDisplay": "Zugangsdaten wie in der Coffee-Link-App. / Use your Coffee Link app login."
 }

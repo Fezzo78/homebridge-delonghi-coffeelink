@@ -2,11 +2,11 @@
 const { Cloud, commands } = require('./cloud');
 const { parse } = require('./status');
 
+const { texts } = require('./i18n');
+
 const PLUGIN = 'homebridge-delonghi-coffeelink';
 const PLATFORM = 'DelonghiCoffeeLink';
-const DRINKS = { espresso: [0x01, 'Espresso'], coffee: [0x02, 'Kaffee'], long: [0x03, 'Langer Kaffee'],
-  doubleEspresso: [0x04, 'Doppelter Espresso'], doppio: [0x05, 'Doppio'], americano: [0x06, 'Americano'],
-  cappuccino: [0x07, 'Cappuccino'], latteMacchiato: [0x08, 'Latte Macchiato'] };
+const DRINKS = ['espresso', 'coffee', 'long', 'doubleEspresso', 'doppio', 'americano', 'cappuccino', 'latteMacchiato'];
 
 class CoffeePlatform {
   constructor(log, config, api) {
@@ -14,8 +14,9 @@ class CoffeePlatform {
     this.config = config || {};
     this.api = api;
     this.cached = new Map();
+    this.t = texts(this.config.language);
     if (!this.config.email || !this.config.password) {
-      log.warn('E-Mail und Passwort fehlen, Plugin ist inaktiv.');
+      log.warn(this.t.missing);
       return;
     }
     this.cloud = new Cloud(this.config.email, this.config.password, this.config.region);
@@ -31,29 +32,29 @@ class CoffeePlatform {
     try {
       devices = await this.cloud.devices();
     } catch (err) {
-      this.log.error(`${err.message} (neuer Versuch in 60 s)`);
+      this.log.error(`${err.message} (${this.t.retry})`);
       setTimeout(() => this.discover(), 60000);
       return;
     }
-    if (!devices.length) this.log.warn('Keine Maschine im Konto gefunden. Region prüfen.');
+    if (!devices.length) this.log.warn(this.t.none);
     for (const device of devices) {
       try {
         this.setup(device);
       } catch (err) {
-        this.log.error(`Einrichten fehlgeschlagen: ${err.message}`);
+        this.log.error(`${this.t.setupFailed}: ${err.message}`);
       }
     }
   }
 
   setup(device) {
     const { Service, Characteristic } = this.api.hap;
-    this.log.info(`Gefunden: ${device.product_name} (${device.oem_model}, DSN ${device.dsn})`);
-    if (device.oem_model !== 'DL-millcore') this.log.warn('Dieses Modell ist nicht die PrimaDonna Soul, Befehle werden eventuell ignoriert.');
+    this.log.info(`${this.t.found}: ${device.product_name} (${device.oem_model}, DSN ${device.dsn})`);
+    if (device.oem_model !== 'DL-millcore') this.log.warn(this.t.model);
 
     const uuid = this.api.hap.uuid.generate(device.dsn);
     let acc = this.cached.get(uuid);
     if (!acc) {
-      acc = new this.api.platformAccessory(device.product_name || 'Kaffeemaschine', uuid);
+      acc = new this.api.platformAccessory(device.product_name || 'Coffee', uuid);
       this.api.registerPlatformAccessories(PLUGIN, PLATFORM, [acc]);
     }
     acc.getService(Service.AccessoryInformation)
@@ -69,15 +70,24 @@ class CoffeePlatform {
         throw new this.api.hap.HapStatusError(this.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
       }
     };
-    const addSwitch = (key, name) => {
-      const service = acc.getServiceById(Service.Switch, key) || acc.addService(Service.Switch, name, key);
+    // Namen nur beim Anlegen setzen (oder wenn die Konfiguration ihn ändert),
+    // damit Umbenennungen in der Home-App erhalten bleiben
+    acc.context.names = acc.context.names || {};
+    const setName = (service, key, name, created) => {
       service.addOptionalCharacteristic(Characteristic.ConfiguredName);
-      service.setCharacteristic(Characteristic.ConfiguredName, name);
+      const before = acc.context.names[key];
+      if (created || (before !== undefined && before !== name)) service.setCharacteristic(Characteristic.ConfiguredName, name);
+      acc.context.names[key] = name;
+    };
+    const addSwitch = (key, name) => {
+      const existing = acc.getServiceById(Service.Switch, key);
+      const service = existing || acc.addService(Service.Switch, name, key);
+      setName(service, key, name, !existing);
       return service.getCharacteristic(Characteristic.On);
     };
 
     let lastPower = 0;
-    const power = addSwitch('power', 'Maschine');
+    const power = addSwitch('power', this.t.power);
     power.onSet(async (on) => {
       await send(on ? commands.wake() : commands.standby());
       lastPower = Date.now();
@@ -85,17 +95,17 @@ class CoffeePlatform {
 
     // Sensor meldet "Bewegung", wenn der Zustand zutrifft
     const addSensor = (key, name) => {
-      const service = acc.getServiceById(Service.MotionSensor, key) || acc.addService(Service.MotionSensor, name, key);
-      service.addOptionalCharacteristic(Characteristic.ConfiguredName);
-      service.setCharacteristic(Characteristic.ConfiguredName, name);
+      const existing = acc.getServiceById(Service.MotionSensor, key);
+      const service = existing || acc.addService(Service.MotionSensor, name, key);
+      setName(service, key, name, !existing);
       return service;
     };
     // Anwesenheitssensoren früherer Versionen entfernen
     for (const s of [...acc.services]) {
       if (s.UUID === Service.OccupancySensor.UUID) acc.removeService(s);
     }
-    const sensors = { ready: addSensor('ready', 'Bereit'), water: addSensor('water', 'Wasser fehlt'),
-      waste: addSensor('waste', 'Trester leeren'), descale: addSensor('descale', 'Entkalken') };
+    const sensors = { ready: addSensor('ready', this.t.ready), water: addSensor('water', this.t.water),
+      waste: addSensor('waste', this.t.waste), descale: addSensor('descale', this.t.descale) };
 
     let last = '';
     const report = (text) => {
@@ -115,9 +125,9 @@ class CoffeePlatform {
         const fresh = state && Date.now() - Date.parse(prop.data_updated_at) < 180000;
         setActive(!!fresh);
         if (!fresh) {
-          report('Kein aktueller Status von der Maschine.');
+          report(this.t.stale);
         } else {
-          report(`Status: ${state.name} ${state.raw || ''}`);
+          report(`Status: ${this.t.states[state.status] || state.name} ${state.raw || ''}`);
           if (Date.now() - lastPower > 45000) {
             power.updateValue(state.on);
           }
@@ -127,17 +137,17 @@ class CoffeePlatform {
         }
       } catch (err) {
         setActive(false);
-        report(`Statusabfrage fehlgeschlagen: ${err.message}`);
+        report(`${this.t.statusFailed}: ${err.message}`);
       }
       setTimeout(poll, 30000);
     };
     poll();
 
     // Profile sind Taster: die Soul meldet das am Gerät gewählte Profil nicht
-    const names = (this.config.profiles || ['Profil 1', 'Profil 2', 'Profil 3']).slice(0, 5);
+    const names = (this.config.profiles || [1, 2, 3].map((n) => `${this.t.profile} ${n}`)).slice(0, 5);
     if (acc.context.profile > names.length) acc.context.profile = 1;
     names.forEach((name, i) => {
-      const c = addSwitch(`profile${i + 1}`, name || `Profil ${i + 1}`);
+      const c = addSwitch(`profile${i + 1}`, name || `${this.t.profile} ${i + 1}`);
       c.updateValue(false);
       c.onSet(async (on) => {
         if (!on) return;
@@ -156,8 +166,9 @@ class CoffeePlatform {
     }
 
     const selected = this.config.drinks || ['espresso', 'coffee', 'cappuccino'];
-    for (const key of selected.filter((k) => DRINKS[k])) {
-      const [id, name] = DRINKS[key];
+    for (const key of selected.filter((k) => DRINKS.includes(k))) {
+      const id = DRINKS.indexOf(key) + 1;
+      const name = this.t.drinks[id - 1];
       const on = addSwitch(key, name);
       let timer;
       on.onSet(async (value) => {
@@ -171,6 +182,7 @@ class CoffeePlatform {
     for (const s of [...acc.services]) {
       if (s.UUID === Service.Switch.UUID && s.subtype !== 'power' && !String(s.subtype).startsWith('profile') && !selected.includes(s.subtype)) acc.removeService(s);
     }
+    this.api.updatePlatformAccessories([acc]);
   }
 }
 

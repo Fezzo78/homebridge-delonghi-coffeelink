@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.0
+- Umbenannte Geräte bleiben nach einem Neustart erhalten
+- Nach abgelehnter Anmeldung keine ständigen Wiederholungen mehr
+- Deutsch oder Englisch wählbar / German or English
+
 ## 0.5.4
 - Profile sind jetzt Taster, da die Maschine das aktive Profil nicht meldet
 
