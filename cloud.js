@@ -50,6 +50,7 @@ class Cloud {
   constructor(email, password, region = 'eu') {
     this.email = email;
     this.password = password;
+    if (!REGIONS[region]) throw new Error(`Unsupported Coffee Link region: ${region}. Use 'eu' or 'us'.`);
     this.region = REGIONS[region];
     this.expires = 0;
     this.blockedUntil = 0;
