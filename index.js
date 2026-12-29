@@ -14,7 +14,26 @@ class CoffeePlatform {
     this.config = config || {};
     this.api = api;
     this.cached = new Map();
+    this.timers = new Set();
+    this.stopping = false;
     this.t = texts(this.config.language);
+    api.on('shutdown', () => {
+      this.stopping = true;
+      for (const timer of this.timers) clearTimeout(timer);
+      this.timers.clear();
+    });
+  }
+
+  schedule(fn, delay) {
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      if (!this.stopping) fn();
+    }, delay);
+    this.timers.add(timer);
+    return timer;
+  }
+
+  startPlatform() {
     if (!this.config.email || !this.config.password) {
       log.warn(this.t.missing);
       return;
@@ -33,7 +52,7 @@ class CoffeePlatform {
       devices = await this.cloud.devices();
     } catch (err) {
       this.log.error(`${err.message} (${this.t.retry})`);
-      setTimeout(() => this.discover(), 60000);
+      this.schedule(() => this.discover(), 60000);
       return;
     }
     if (!devices.length) this.log.warn(this.t.none);
@@ -139,7 +158,7 @@ class CoffeePlatform {
         setActive(false);
         report(`${this.t.statusFailed}: ${err.message}`);
       }
-      setTimeout(poll, 30000);
+      this.schedule(poll, 30000);
     };
     poll();
 
@@ -156,7 +175,7 @@ class CoffeePlatform {
           acc.context.profile = i + 1;
           this.api.updatePlatformAccessories([acc]);
         } finally {
-          setTimeout(() => c.updateValue(false), 2000);
+          this.schedule(() => c.updateValue(false), 2000);
         }
       });
     });
@@ -175,7 +194,7 @@ class CoffeePlatform {
         clearTimeout(timer);
         await send(commands.drink(id, value, acc.context.profile || 1));
         // Taster-Verhalten: springt nach 60 s zurück
-        if (value) timer = setTimeout(() => on.updateValue(false), 60000);
+        if (value) timer = this.schedule(() => on.updateValue(false), 60000);
       });
       on.updateValue(false);
     }
