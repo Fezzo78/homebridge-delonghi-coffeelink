@@ -1,11 +1,12 @@
 # homebridge-delonghi-coffeelink
 
+[![Verified by Homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+
 Inoffizielles Homebridge-Plugin, das eine De'Longhi PrimaDonna Soul (WLAN) über die Coffee-Link-Cloud in Apple Home einbindet.
 
 *English: unofficial Homebridge plugin for the De'Longhi PrimaDonna Soul (Wi-Fi). Power, drinks, user profiles and status sensors in Apple Home.*
 
 
-> **Status:** Inoffizielles Plugin; eine offizielle Homebridge-Verifizierung wurde noch nicht bestätigt.
 
 ## Voraussetzungen
 
