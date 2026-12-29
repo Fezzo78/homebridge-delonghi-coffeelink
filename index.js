@@ -22,6 +22,12 @@ class CoffeePlatform {
       for (const timer of this.timers) clearTimeout(timer);
       this.timers.clear();
     });
+    if (!this.config.email || !this.config.password) {
+      this.log.warn(this.t.missing);
+      return;
+    }
+    this.cloud = new Cloud(this.config.email, this.config.password, this.config.region);
+    api.on('didFinishLaunching', () => this.discover());
   }
 
   schedule(fn, delay) {
@@ -31,15 +37,6 @@ class CoffeePlatform {
     }, delay);
     this.timers.add(timer);
     return timer;
-  }
-
-  startPlatform() {
-    if (!this.config.email || !this.config.password) {
-      log.warn(this.t.missing);
-      return;
-    }
-    this.cloud = new Cloud(this.config.email, this.config.password, this.config.region);
-    api.on('didFinishLaunching', () => this.discover());
   }
 
   configureAccessory(accessory) {
