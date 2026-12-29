@@ -26,7 +26,12 @@ class CoffeePlatform {
       this.log.warn(this.t.missing);
       return;
     }
-    this.cloud = new Cloud(this.config.email, this.config.password, this.config.region);
+    try {
+      this.cloud = new Cloud(this.config.email, this.config.password, this.config.region);
+    } catch (err) {
+      this.log.error(`Invalid plugin configuration: ${err.message}`);
+      return;
+    }
     api.on('didFinishLaunching', () => this.discover());
   }
 
