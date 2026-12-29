@@ -6,9 +6,12 @@ const NAMES = { 0: 'Standby', 1: 'heizt auf', 2: 'schaltet ab', 4: 'entkalkt', 5
   7: 'bereit', 8: 'spült', 10: 'bereitet Milch', 11: 'Heißwasser', 12: 'reinigt Milchsystem', 16: 'Schokolade', 17: 'bereitet Milch' };
 
 function parse(value) {
-  const raw = Buffer.from(String(value || ''), 'base64');
+  if (typeof value !== 'string' || value.length === 0 ||
+    !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) return null;
+  const raw = Buffer.from(value, 'base64');
+  if (raw.length < 6) return null;
   const len = raw[1];
-  if (len < 4 || raw.length < len + 1 || crc16(raw.subarray(0, len - 1)) !== raw.readUInt16BE(len - 1)) return null;
+  if (!Number.isInteger(len) || len < 4 || raw.length < len + 1 || crc16(raw.subarray(0, len - 1)) !== raw.readUInt16BE(len - 1)) return null;
   const data = raw.subarray(2, len - 1);
   const c = data.subarray(2);
   if (data[0] !== 0x75 || c.length < 8) return null;

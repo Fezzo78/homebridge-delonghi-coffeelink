@@ -5,7 +5,7 @@ Inoffizielles Homebridge-Plugin, das eine De'Longhi PrimaDonna Soul (WLAN) über
 *English: unofficial Homebridge plugin for the De'Longhi PrimaDonna Soul (Wi-Fi). Power, drinks, user profiles and status sensors in Apple Home.*
 
 
-[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-brightgreen?style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+> **Status:** Inoffizielles Plugin; eine offizielle Homebridge-Verifizierung wurde noch nicht bestätigt.
 
 ## Voraussetzungen
 
