@@ -223,7 +223,11 @@ class CoffeePlatform {
       const on = addSwitch(key, name);
       let timer;
       on.onSet(async (value) => {
-        clearTimeout(timer);
+        if (timer) {
+          clearTimeout(timer);
+          this.timers.delete(timer);
+          timer = null;
+        }
         await send(commands.drink(id, value, acc.context.profile || 1));
         // Taster-Verhalten: springt nach 60 s zurück
         if (value) timer = this.schedule(() => on.updateValue(false), 60000);
