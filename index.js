@@ -14,16 +14,28 @@ class CoffeePlatform {
     this.config = config || {};
     this.api = api;
     this.cached = new Map();
-    this.timers = new Set();
+    this.timers = new Map();
+    this.configured = new Set();
     this.stopping = false;
     this.t = texts(this.config.language);
     api.on('shutdown', () => {
       this.stopping = true;
-      for (const timer of this.timers) clearTimeout(timer);
+      for (const [timer, resolve] of this.timers) {
+        clearTimeout(timer);
+        if (resolve) resolve();
+      }
       this.timers.clear();
     });
     if (!this.config.email || !this.config.password) {
       this.log.warn(this.t.missing);
+      return;
+    }
+    if (this.config.drinks !== undefined && (!Array.isArray(this.config.drinks) || this.config.drinks.some((v) => typeof v !== 'string'))) {
+      this.log.error('Invalid plugin configuration: drinks must be an array of strings.');
+      return;
+    }
+    if (this.config.profiles !== undefined && (!Array.isArray(this.config.profiles) || this.config.profiles.length > 5 || this.config.profiles.some((v) => typeof v !== 'string'))) {
+      this.log.error('Invalid plugin configuration: profiles must be an array of up to five strings.');
       return;
     }
     try {
@@ -36,12 +48,24 @@ class CoffeePlatform {
   }
 
   schedule(fn, delay) {
+    if (this.stopping) return null;
     const timer = setTimeout(() => {
       this.timers.delete(timer);
       if (!this.stopping) fn();
     }, delay);
-    this.timers.add(timer);
+    this.timers.set(timer, null);
     return timer;
+  }
+
+  wait(delay) {
+    if (this.stopping) return Promise.resolve();
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.timers.delete(timer);
+        resolve();
+      }, delay);
+      this.timers.set(timer, resolve);
+    });
   }
 
   configureAccessory(accessory) {
@@ -68,6 +92,8 @@ class CoffeePlatform {
   }
 
   setup(device) {
+    if (this.stopping || !device || !device.dsn || this.configured.has(device.dsn)) return;
+    this.configured.add(device.dsn);
     const { Service, Characteristic } = this.api.hap;
     this.log.info(`${this.t.found}: ${device.product_name} (${device.oem_model}, DSN ${device.dsn})`);
     if (device.oem_model !== 'DL-millcore') this.log.warn(this.t.model);
@@ -139,8 +165,11 @@ class CoffeePlatform {
       try {
         // Die Maschine meldet ihren Status nur, solange sich eine "App" anmeldet
         await this.cloud.set(device.dsn, 'device_connected', Math.floor(Date.now() / 1000));
-        await new Promise((r) => setTimeout(r, 5000));
+        if (this.stopping) return;
+        await this.wait(5000);
+        if (this.stopping) return;
         const props = await this.cloud.properties(device.dsn);
+        if (this.stopping) return;
         const prop = props.d302_monitor || props.d302_monitor_machine;
         const state = prop && parse(prop.value);
         const fresh = state && Date.now() - Date.parse(prop.data_updated_at) < 180000;
@@ -157,10 +186,11 @@ class CoffeePlatform {
           }
         }
       } catch (err) {
+        if (this.stopping) return;
         setActive(false);
         report(`${this.t.statusFailed}: ${err.message}`);
       }
-      this.schedule(poll, 30000);
+      if (!this.stopping) this.schedule(poll, 30000);
     };
     poll();
 
