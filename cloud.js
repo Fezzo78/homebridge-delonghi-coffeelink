@@ -17,7 +17,11 @@ async function request(url, options = {}) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(30000) });
   const text = await res.text();
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
-  return JSON.parse(text);
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Invalid JSON response from ${new URL(url).hostname}`);
+  }
 }
 
 function crc16(buf) {
@@ -73,6 +77,10 @@ class Cloud {
       const wait = login.errorCode === 403042 ? 'until restart / bis zum Neustart' : '1 h';
       throw this.refuse(`Login refused / abgelehnt: ${login.errorMessage} (pause: ${wait})`, login.errorCode);
     }
+    if (!login.sessionInfo || typeof login.sessionInfo.sessionToken !== 'string' || !login.sessionInfo.sessionToken ||
+      typeof login.sessionInfo.sessionSecret !== 'string' || !login.sessionInfo.sessionSecret) {
+      throw new Error('Login response is missing session credentials.');
+    }
     const { sessionToken, sessionSecret } = login.sessionInfo;
 
     const url = `${GIGYA}/accounts.getJWT`;
@@ -83,11 +91,17 @@ class Cloud {
       .update(`POST&${enc(url)}&${enc(sorted)}`).digest('base64');
     const jwt = await request(url, form(params));
     if (jwt.errorCode !== 0) throw new Error(`Token fehlgeschlagen: ${jwt.errorMessage}`);
+    if (typeof jwt.id_token !== 'string' || !jwt.id_token) throw new Error('Token response is missing id_token.');
 
     const auth = await request(`${this.region.user}/api/v1/token_sign_in`,
       form({ token: jwt.id_token, app_id: this.region.id, app_secret: this.region.secret }));
+    if (typeof auth.access_token !== 'string' || !auth.access_token) {
+      throw new Error('Coffee Link authentication response is missing access_token.');
+    }
+    const lifetime = Number(auth.expires_in || 3600);
+    if (!Number.isFinite(lifetime) || lifetime <= 0) throw new Error('Coffee Link authentication returned an invalid token lifetime.');
     this.token = auth.access_token;
-    this.expires = Date.now() + (auth.expires_in || 3600) * 1000 - 30000;
+    this.expires = Date.now() + lifetime * 1000 - 30000;
   }
 
   async api(path, body) {
@@ -100,7 +114,14 @@ class Cloud {
   }
 
   async devices() {
-    return (await this.api('devices.json')).map((d) => d.device || d);
+    const result = await this.api('devices.json');
+    if (!Array.isArray(result)) throw new Error('Coffee Link returned an invalid device list.');
+    return result.map((entry) => entry && entry.device ? entry.device : entry).filter((device) => {
+      if (!device || typeof device !== 'object' || typeof device.dsn !== 'string' || !device.dsn) {
+        throw new Error('Coffee Link returned a device without a valid DSN.');
+      }
+      return true;
+    });
   }
 
   set(dsn, name, value) {
@@ -113,7 +134,15 @@ class Cloud {
 
   async properties(dsn) {
     const list = await this.api(`dsns/${dsn}/properties.json`);
-    return Object.fromEntries(list.map((p) => [p.property.name, p.property]));
+    if (!Array.isArray(list)) throw new Error('Coffee Link returned an invalid property list.');
+    const entries = list.map((entry) => {
+      const property = entry && entry.property;
+      if (!property || typeof property.name !== 'string' || !property.name) {
+        throw new Error('Coffee Link returned a property without a valid name.');
+      }
+      return [property.name, property];
+    });
+    return Object.fromEntries(entries);
   }
 }
 
