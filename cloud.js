@@ -16,7 +16,7 @@ const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.char
 async function request(url, options = {}) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(30000) });
   const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`), { status: res.status });
   try {
     return JSON.parse(text);
   } catch {
@@ -104,13 +104,27 @@ class Cloud {
     this.expires = Date.now() + lifetime * 1000 - 30000;
   }
 
-  async api(path, body) {
-    if (Date.now() > this.expires) await this.login();
-    return request(`${this.region.ads}/apiv1/${path}`, {
-      method: body ? 'POST' : 'GET',
-      headers: { Authorization: `auth_token ${this.token}`, 'Content-Type': 'application/json' },
-      body: body && JSON.stringify(body),
-    });
+  // Gleichzeitige Abfragen teilen sich eine Anmeldung
+  auth() {
+    this.pending ||= this.login().finally(() => { this.pending = null; });
+    return this.pending;
+  }
+
+  async api(path, body, retry = true) {
+    if (Date.now() >= this.expires) await this.auth();
+    const token = this.token;
+    try {
+      return await request(`${this.region.ads}/apiv1/${path}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { Authorization: `auth_token ${this.token}`, 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body),
+      });
+    } catch (err) {
+      if (err.status !== 401 || !retry) throw err;
+      // Token vorzeitig ungültig: einmal neu anmelden
+      if (this.token === token) this.expires = 0;
+      return this.api(path, body, false);
+    }
   }
 
   async devices() {

@@ -81,7 +81,12 @@ class CoffeePlatform {
       this.schedule(() => this.discover(), 60000);
       return;
     }
-    if (!devices.length) this.log.warn(this.t.none);
+    if (!Array.isArray(devices) || devices.length === 0) {
+      this.log.warn(this.t.none);
+      // A temporarily unavailable machine must not disappear until Homebridge restarts.
+      this.schedule(() => this.discover(), 60000);
+      return;
+    }
     for (const device of devices) {
       try {
         this.setup(device);
@@ -242,3 +247,4 @@ class CoffeePlatform {
 }
 
 module.exports = (api) => api.registerPlatform(PLATFORM, CoffeePlatform);
+module.exports.Platform = CoffeePlatform;

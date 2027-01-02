@@ -1,5 +1,14 @@
 # Änderungen / Changelog
 
+
+## 0.6.3
+
+- Leere Geräteabfragen lösen jetzt eine erneute Erkennung nach 60 Sekunden aus. / Empty device results now trigger rediscovery after 60 seconds.
+
+## 0.6.2
+
+- Neuanmeldung nach HTTP 401, keine doppelten Logins / Re-login after HTTP 401, no duplicate logins
+
 ## 0.6.1
 - Änderungsprotokoll ist jetzt im Paket enthalten
 - The changelog is now included in the package
